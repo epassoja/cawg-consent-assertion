@@ -5,12 +5,11 @@ _This section is non-normative._
 
 The following are anticipated in future versions of this specification or in companion documents:
 
-* a field identifying the asset by its C2PA content binding;
-* an indication, within an identity consent reference, of whether the participant or an authorized representative made the declaration;
-* a way to reference a subject who holds no identity assertion in the manifest;
+* a way to reference a subject who holds no identity assertion in the manifest, including a participant who is deliberately not identified and whose consent is attested by an independent verifier bound to the asset's content;
+* delegation on another basis, such as a court order, guardianship, or executorship, where the participant cannot sign a delegation credential;
 * a controlled vocabulary of identity consent terms;
-* guidance on how a consumer establishes trust in a consent authority;
-* behavior when a consent reference cannot be resolved;
-* a deterministic way for a later consent reference to identify an earlier reference it replaces, if implementation experience shows one is needed;
-* manifest-level supersession, as proposed in the C2PA Manifest Status work, as a way to mark a manifest carrying a consent reference as replaced; and
+* guidance on how a consumer establishes trust in a credential issuer or consent authority;
+* behavior, beyond reporting it as unevaluated, when a status list or `consentRecord` source cannot be reached;
+* a deterministic way for a later consent credential to identify an earlier credential it replaces, for example by naming the earlier credential's `id`, if implementation experience shows one is needed;
+* manifest-level supersession, as proposed in the C2PA Manifest Status work, as a way to mark a manifest carrying a consent assertion as replaced; and
 * use-purpose declarations by downstream actors.

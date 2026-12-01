@@ -1,54 +1,97 @@
 [#consent_binding]
 === Binding
 
-The binding a consent reference carries depends on its domain:
+The binding a consent credential carries depends on its domain:
 
-* For `identity` consent, the reference SHALL contain *bound_actor*: a hashed URI referencing the `cawg.identity` assertion of the named actor, the participant, to whom the consent applies.
-* For `asset` consent, the reference binds to the asset carrying the manifest, and MAY contain *asset_creator*: a hashed URI referencing the `cawg.identity` assertion of the asset-creator named actor.
+* For `identity` consent, `credentialSubject.id` SHALL identify the named actor, the participant, to whom the consent applies, unless the participant is deliberately not identified in the manifest, in which case `credentialSubject` has no `id`.
+* For `asset` consent, `credentialSubject.id` identifies the rights holder, the credential binds to the asset carrying the manifest, and `credentialSubject` MAY contain *assetCreator*, identifying the asset-creator named actor.
 No person-shaped binding is required for asset consent.
 
-Where a manifest carries more than one `cawg.identity` assertion, the hashed URI identifies the specific assertion instance by its label.
+`credentialSubject.id` and `assetCreator` are identifiers of a named actor, such as a DID, attested by the credential in an identity assertion that lists the consent assertion among its referenced assertions.
+Such an identifier SHOULD NOT link the named actor's assets to one another; a pairwise identifier is one way to achieve that.
 
-Hash references among consent and identity assertions SHALL NOT form a cycle.
-An identity assertion referenced by a consent assertion, through `bound_actor` or `asset_creator`, SHALL NOT directly or indirectly hash-reference that consent assertion.
+Consistent with existing CAWG practice, a consent credential is associated with a named actor through that actor's `cawg.identity` assertion.
+A consent credential does not reference an identity assertion by hash; the participant is bound by the identity assertion that lists the consent assertion among its referenced assertions.
 
-NOTE: For identity consent, the assertions are constructed in this order.
-First, the participant's identity assertion (A) is completed.
-Second, the consent assertion (C) is created, with `bound_actor` referencing A.
-Third, an endorsing identity assertion (B), held by the participant or the participant's authorized representative, is created and lists C among its referenced assertions.
-A does not reference C, so no cycle forms.
-The same order applies to `asset_creator` for asset consent.
+A consent credential is bound to its asset by its placement in the asset's C2PA Manifest, which the C2PA hard binding ties to the asset's content.
+A consent credential SHOULD also contain *credentialSubject.assetBinding*, so that a credential encountered apart from its manifest can be matched to its asset.
+A consent credential SHALL contain `credentialSubject.assetBinding` when its consent assertion is not listed among the referenced assertions of an identity assertion.
+A consumer SHALL treat a consent credential whose `assetBinding` does not match the manifest's hard binding as not applying to the asset.
 
-A consent reference is bound to its asset by its placement in the asset's C2PA Manifest, which the C2PA hard binding ties to the asset's content.
-A consent reference SHOULD also identify the asset by reference to that content binding, so that a reference encountered apart from its manifest can be matched to its asset.
-A field for this purpose is anticipated in a future version (xref:consent_future_work[xrefstyle=full]).
+`assetBinding` is a map of `bindingType`, the label of the hard-binding assertion (for example `c2pa.hash.data`), `alg`, and `hash`, the base64 encoding of the hard binding's hash value.
+It MAY also carry `softBindings`, an array of soft-binding values, each with the `alg` registered in the C2PA soft binding algorithm list and its `value`.
 
-Consistent with existing CAWG practice, a consent reference is associated with a named actor by reference to that actor's `cawg.identity` assertion.
+NOTE: `assetBinding` carries the hard binding's value, not a hashed URI to the hard-binding assertion, because that assertion is completed after the consent assertion is built.
+For a JPEG `c2pa.hash.data` binding, the value is the hash of the asset without its manifest store, so it is known in advance.
+
+The following example shows a consent assertion carrying one identity consent credential, signed by the party requesting consent and by the participant, with private terms only and an expiry date:
 
 [source,json]
 ----
 {
-  "consent_references": [
+  "credentials": [
     {
-      "uri": "https://authority.example.org/identity/{record-id}",
-      "reference_type": "consent_authority",
-      "consent_domain": "identity",
-      "bound_actor": {
-        "url": "self#jumbf=c2pa.assertions/cawg.identity",
-        "hash": "{hash of the participant's identity assertion}"
-      }
-    },
-    {
-      "uri": "https://authority.example.org/asset/{record-id}",
-      "reference_type": "permission_record",
-      "consent_domain": "asset",
-      "asset_creator": {
-        "url": "self#jumbf=c2pa.assertions/cawg.identity__1",
-        "hash": "{hash of the asset creator's identity assertion}"
-      }
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://cawg.io/consent/v1"],
+      "id": "urn:uuid:{credential-id}",
+      "type": ["VerifiableCredential", "CawgConsentCredential"],
+      "issuer": "did:key:{requesting-party}",
+      "validFrom": "2026-11-24T00:00:00Z",
+      "validUntil": "2027-11-24T00:00:00Z",
+      "credentialSchema": [{
+        "id": "https://cawg.io/consent/schemas/cawg-consent-credential.schema.json",
+        "type": "JsonSchema"
+      }],
+      "credentialSubject": {
+        "id": "did:key:{pairwise-participant-id}",
+        "consentDomain": "identity",
+        "assetBinding": { "bindingType": "c2pa.hash.data", "alg": "sha256", "hash": "{base64 hash}" },
+        "privateTermsDigest": { "alg": "sha256", "digest": "{base64 digest}" }
+      },
+      "proof": [
+        { "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022", "proofPurpose": "assertionMethod",
+          "verificationMethod": "did:key:{requesting-party}#{key}", "proofValue": "z{...}" },
+        { "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022", "proofPurpose": "assertionMethod",
+          "verificationMethod": "did:key:{pairwise-participant-id}#{key}", "proofValue": "z{...}" }
+      ]
     }
   ]
 }
 ----
 
-If an asset is separated from its manifest, the standard C2PA mechanisms for linking a disconnected manifest, including watermark-based recovery, are used to relocate the manifest and therefore the consent reference.
+Where an authorized representative declares, the delegation credential is carried in `evidence`, and the representative signs in place of the participant:
+
+[source,json]
+----
+{
+  "type": ["VerifiableCredential", "CawgConsentCredential"],
+  "issuer": "did:key:{requesting-party}",
+  "credentialSubject": { "id": "did:key:{participant}", "consentDomain": "identity", "...": "..." },
+  "evidence": [{
+    "type": ["VerifiableCredential", "CawgConsentDelegationCredential"],
+    "issuer": "did:key:{participant}",
+    "credentialSubject": {
+      "id": "did:key:{representative}",
+      "scope": { "consentDomain": "identity" }
+    },
+    "validFrom": "2026-06-01T00:00:00Z",
+    "proof": [ { "verificationMethod": "did:key:{participant}#{key}", "...": "..." },
+               { "verificationMethod": "did:key:{representative}#{key}", "...": "..." } ]
+  }],
+  "proof": [ { "verificationMethod": "did:key:{requesting-party}#{key}", "...": "..." },
+             { "verificationMethod": "did:key:{representative}#{key}", "...": "..." } ]
+}
+----
+
+Where a consent credential carries a delegation credential, a consumer SHALL check that:
+
+. the delegation credential's proofs are valid and include one by its issuer and one by its subject;
+. the delegation credential's issuer is the consent credential's `credentialSubject.id`;
+. the consent credential's proofs include one by the delegation credential's subject;
+. the consent credential's `validFrom` falls within the delegation credential's validity;
+. the consent credential's `consentDomain` matches the delegation credential's `scope.consentDomain`, and its terms fall within any further limits in `scope`; and
+. an identity assertion signed by the delegation credential's subject lists the consent assertion among its referenced assertions, where xref:consent_assertion_def[xrefstyle=full] requires one.
+
+Withdrawing a delegation credential through its `credentialStatus` stops the representative from declaring further consent.
+It does not withdraw consent already declared under it, which is withdrawn through each consent credential's own `credentialStatus`.
+
+If an asset is separated from its manifest, the standard C2PA mechanisms for linking a disconnected manifest, including watermark-based recovery, are used to relocate the manifest and therefore the consent assertion.

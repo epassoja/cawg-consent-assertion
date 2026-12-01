@@ -6,9 +6,11 @@ The following terms are local to this specification:
 
 * *Participant.* A natural person.
 * *Authorized representative.* A party authorized to act on a participant's behalf.
-* *Consent assertion.* The C2PA assertion defined here, carrying one or more consent references.
-* *Consent reference.* A pointer, carried within the signed consent assertion, to an authoritative source of consent or permissions for the asset.
-* *Consent authority.* A service that holds and resolves the current consent terms a reference points to.
+* *Consent assertion.* The C2PA assertion defined here, carrying one or more consent credentials.
+* *Consent credential.* A verifiable credential, carried within the consent assertion, in which the declaring party states consent for the asset.
+* *Credential issuer.* The party that issues a consent credential: the party requesting the consent.
+* *Delegation credential.* A credential, signed by a participant or rights holder and by an authorized representative, that establishes the representative's authority to declare consent.
+* *Consent authority.* A service, named by a consent credential's `consentRecord`, that holds and resolves current consent terms.
 * *Claim signer.* The party that signs the C2PA claim listing the consent assertion.
 * *Identity endorser.* A credential holder whose CAWG identity assertion includes the consent assertion among its referenced assertions.
 * *Asset consent.* Terms governing use of the work, declared by a rights holder.

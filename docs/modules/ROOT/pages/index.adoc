@@ -40,4 +40,6 @@ include::partial$future-work.adoc[]
 
 include::partial$acknowledgments.adoc[]
 
+include::partial$schemas.adoc[]
+
 include::partial$version-history.adoc[]

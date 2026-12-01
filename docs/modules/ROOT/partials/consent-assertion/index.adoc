@@ -1,14 +1,17 @@
 [#consent_assertion_def]
 == The consent assertion
 
-A consent assertion SHALL have the label `cawg.consent` and SHALL be carried in the assertion store of a C2PA Manifest as a created assertion.
-It is not a gathered assertion.
-A consent assertion SHOULD be listed among the referenced assertions of a https://cawg.io/identity/[CAWG identity assertion], so that a named actor attests that the consent references exist and are correctly bound.
-The order in which these assertions are constructed is given in xref:consent_binding[xrefstyle=full].
+A consent assertion SHALL have the label `cawg.consent`.
+It SHOULD be listed in the claim's `gathered_assertions`, since the consent is declared by parties other than the claim signer.
+A claim signer that is itself the declaring party MAY list it in `created_assertions`, and in doing so takes responsibility for the consent credentials it carries.
+
+A consent assertion SHOULD be listed among the referenced assertions of a https://cawg.io/identity/[CAWG identity assertion], so that a named actor attests that the consent assertion is part of the asset's provenance.
+For identity consent, where the participant or the participant's authorized representative holds a credential and is identified in the manifest, the consent assertion SHALL be listed among the referenced assertions of that party's CAWG identity assertion.
 
 Within a single manifest there SHALL be at most one `cawg.consent` assertion, written at the defined label.
-All consent references contributed by the claim signer SHALL be carried within that single assertion, in the `consent_references` array defined in xref:consent_reference_fields[xrefstyle=full], so that they appear at one defined location within the manifest.
-Where an asset's provenance includes more than one manifest, and possibly more than one claim signer, a consumer assembles the complete consent picture by reading the `cawg.consent` assertion present in each manifest in the C2PA manifest store.
+All consent credentials in a manifest SHALL be carried within that single assertion, in the `credentials` array defined in xref:consent_reference_fields[xrefstyle=full], so that they appear at one defined location within the manifest.
+Where an asset's provenance includes more than one manifest, and possibly more than one claim signer, a consumer assembles the complete consent picture for the asset by reading the `cawg.consent` assertion in the active manifest and in each manifest reached through `parentOf` ingredients.
+A `cawg.consent` assertion in the manifest of a `componentOf` or `inputTo` ingredient applies to that ingredient, not to the asset.
 
 include::declaration.adoc[]
 

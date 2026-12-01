@@ -1,32 +1,71 @@
 [#consent_reference_fields]
-=== Consent references
+=== Consent credentials
 
-An asset MAY carry one or more consent references within the `cawg.consent` assertion.
-Each consent reference SHALL contain:
+The `cawg.consent` assertion SHALL contain `credentials`, an array of one or more consent credentials.
+Each consent credential SHALL be a https://www.w3.org/TR/vc-data-model-2.0/[W3C Verifiable Credential (Data Model 2.0)] secured with embedded proofs, whose `type` includes `CawgConsentCredential`, and SHALL conform to the CAWG consent credential schema (xref:consent_schemas[xrefstyle=full]).
+An industry body MAY extend that schema with further types and terms.
 
-* *uri*: a URI, covered by the signature over this assertion, resolving to the authoritative source.
-The `uri` is a locator; any unique identifier for the record at the source is carried within the URI and is opaque to this specification.
-* *reference_type*: the kind of source referenced.
-This field describes the type of the reference, not its contents.
-Permitted values, defined locally pending adoption of common definitions:
+Each consent credential SHALL contain:
+
+* *issuer*: the party requesting the consent;
+* *validFrom*: when the consent was given;
+* *credentialSubject.consentDomain*: `identity` or `asset`, which determines the binding requirement in xref:consent_binding[xrefstyle=full];
+* *proof*: a proof set satisfying xref:consent_declaration[xrefstyle=full].
+
+Each consent credential MAY contain:
+
+* *validUntil*: when the consent lapses;
+* *credentialStatus*: a https://www.w3.org/TR/vc-bitstring-status-list/[Bitstring Status List] entry recording whether the consent has been withdrawn;
+* *credentialSubject.consentRecord*: a map of `id`, the URI of a source holding further or current terms, and `type`, one of:
 +
 --
 `consent_authority`:: a service that holds and resolves current consent terms;
 `contract`:: a record stating agreed terms between parties;
-`permission_record`:: another record expressing permissions for the asset.
+`permission_record`:: another record expressing permissions for the asset;
 --
-* *consent_domain*: the domain of the reference.
-Permitted values: `identity`, `asset`.
-This value determines the binding requirement in xref:consent_binding[xrefstyle=full].
+* *credentialSubject.consent*: the public terms, readable by any consumer.
+Their structure is defined by the schema that extends the CAWG consent credential schema;
+* *credentialSubject.privateTermsDigest*: a map of `alg` and `digest`, where `digest` is the hash of a random salt of at least 128 bits followed by the https://www.rfc-editor.org/rfc/rfc8785[JSON Canonicalization Scheme] form of the private agreement.
+The agreement and salt are held by the parties and are never embedded.
+Either party can reveal both to prove the agreement;
+* *evidence*: a delegation credential, where an authorized representative declares (xref:consent_declaration[xrefstyle=full]).
 
-The following rules apply to every consent reference:
+The fields that bind a consent credential to its asset and to named actors, `credentialSubject.id`, `credentialSubject.assetCreator` and `credentialSubject.assetBinding`, are defined in xref:consent_binding[xrefstyle=full].
 
-. A consent assertion is trusted to the extent its claim signer and any identity endorsers are trusted.
+A consent credential SHALL carry `credentialSubject.consent`, `credentialSubject.privateTermsDigest`, or both.
+A credential with neither conveys no consent.
+
+A consent credential for identity consent SHOULD carry `credentialStatus` or `consentRecord`, so that the consent can be withdrawn.
+A consent credential that carries neither is a fixed declaration that cannot be withdrawn through the asset, and SHOULD carry `validUntil`.
+A consumer SHALL NOT present such a credential as withdrawable, and SHOULD report that it cannot be withdrawn.
+
+The following rules apply to every consent credential:
+
+. A consent assertion is trusted to the extent the parties that attest to it are trusted: each identity endorser, and the claim signer where the assertion is listed in `created_assertions`.
+The terms are trusted to the extent the credential issuer, the status list publisher, and any `consentRecord` source are trusted.
 A consumer evaluates each of these parties separately, and trust in one does not imply trust in another.
-The assertion places the clearance burden on the claim signer as the last party to touch the asset before publication.
-. A consent reference does not extend a grant beyond the terms held by the referenced source.
-. For identity consent, the authority bound to the participant remains the source of the current terms, regardless of any later claim signer.
-A later claim signer cannot widen a participant's grant.
-. The participant or the participant's authorized representative MAY grant, extend, narrow, or withdraw terms at that authority at any time; such changes take effect in the authority's record and are visible through existing references without modification to the asset.
-. Which consent record replaces another is determined by the referenced source.
-Consent references in different manifests coexist.
+Where the consent assertion is listed in `created_assertions`, it places the clearance burden on the claim signer as the last party to touch the asset before publication.
+Where it is listed in `gathered_assertions`, the claim signer attests only that the assertion is part of the claim.
+. A consumer that cannot evaluate a party, for example while offline or when a source cannot be reached, SHOULD report that party as unevaluated and SHOULD NOT present it as trusted.
+. A consent credential does not extend a grant beyond the terms it carries.
+Where it carries `consentRecord`, the source it names MAY narrow or withdraw those terms.
+A consumer SHALL NOT read that source as widening them; wider terms require a new consent credential.
+. For identity consent, a later claim signer cannot widen a participant's grant.
+. The participant or the participant's authorized representative MAY, at any time, withdraw a consent credential through its `credentialStatus`, or narrow or withdraw its terms at its `consentRecord` source, without modification to the asset.
+Granting or extending terms requires a new consent credential.
+. Which consent credential replaces another is determined by the credential's issuer and any `consentRecord` source.
+Consent credentials in different manifests coexist.
+
+[#consent_delegation]
+==== Delegation credentials
+
+A delegation credential SHALL be a W3C Verifiable Credential (Data Model 2.0) secured with embedded proofs, whose `type` includes `CawgConsentDelegationCredential`, and SHALL contain:
+
+* *issuer*: the party delegating, which is the participant for identity consent, or the rights holder for asset consent;
+* *credentialSubject.id*: the authorized representative;
+* *credentialSubject.scope*: the consent the representative may declare.
+It SHALL contain `consentDomain`, and MAY contain further limits, for example aspects, uses, or the parties that may request consent, defined by the schema that extends the CAWG consent credential schema;
+* *validFrom*;
+* *proof*: a proof set with one proof by the issuer and one by the subject, the subject's proof being its acceptance of the delegation.
+
+A delegation credential MAY contain `validUntil` and `credentialStatus`.

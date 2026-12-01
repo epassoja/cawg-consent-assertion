@@ -3,13 +3,14 @@
 
 This specification does not define:
 
-* how a referenced source stores consent;
-* how a referenced source resolves competing or conflicting claims;
+* how a credential issuer or `consentRecord` source stores consent;
+* how a credential issuer or `consentRecord` source resolves competing or conflicting claims;
 * how any party enforces terms;
 * how consent is combined with other assertions or signals to reach a use decision;
-* how the identity of a claim signer, identity endorser, or participant is credentialed or verified;
-* how a withdrawal or change of consent is propagated to consumers; or
+* how the identity of a claim signer, identity endorser, credential issuer, authorized representative, or participant is credentialed or verified;
+* how a withdrawal or change of consent is propagated to consumers;
+* whether consent may be given without a means of withdrawal, which applicable law decides; or
 * how compensation terms are executed or settled.
 
-Conflict resolution, including which consent record replaces another, is delegated to the referenced source.
-This specification does not rely on relative timestamps across competing references to adjudicate conflicts.
+Conflict resolution, including which consent credential replaces another, is delegated to the credential's issuer and any `consentRecord` source.
+This specification does not rely on relative timestamps across competing credentials to adjudicate conflicts.

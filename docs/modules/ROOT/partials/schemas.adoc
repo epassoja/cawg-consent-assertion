@@ -1,0 +1,21 @@
+[appendix]
+[#consent_schemas]
+== Consent credential schemas
+
+The CAWG consent credential schema defines the minimum a consent credential carries (xref:consent_reference_fields[xrefstyle=full]).
+An industry body extends it with `allOf` and defines the public terms in `credentialSubject.consent`.
+JSON Schema cannot compare the issuer with the subject, so the proof rules of xref:consent_declaration[xrefstyle=full] are checked by the consumer, not by the schema.
+
+=== CAWG consent credential
+
+[source,json]
+----
+include::example$cawg-consent-credential.schema.json[]
+----
+
+=== CAWG consent delegation credential
+
+[source,json]
+----
+include::example$cawg-consent-delegation-credential.schema.json[]
+----

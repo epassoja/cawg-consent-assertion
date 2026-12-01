@@ -6,9 +6,11 @@ Provenance and consent differ in kind.
 Provenance is append-only and immutable: the record of what was done to an asset does not change once written.
 Consent is append-only but mutable: a participant may grant, narrow, or withdraw terms over time, and within a given authoritative source the current state is the most recent state recorded by that source.
 
-For this reason consent is referenced rather than embedded.
-The asset carries a signed pointer; the referenced source holds the live terms.
-Embedding the terms in the asset would freeze a value that is meant to change.
+For this reason a consent declaration is fixed once made, and only its status is live.
+The asset carries the signed declaration as a consent credential: who consented, to what, for which asset, and when.
+A status list records whether the declaration has been withdrawn.
+A change of terms is a new declaration, not an edit of an earlier one.
+A consumer without network access still sees the declaration as made, and treats its current status as unknown.
 
 Consent has two domains, treated separately throughout this specification.
 _Identity consent_ concerns a person's name, image, likeness, voice, movement, mannerisms, or persona, and is associated with a participant.
@@ -16,6 +18,6 @@ _Asset consent_ concerns use of a work, and is declared by its rights holder, wh
 The normative declaration and binding rules for each domain appear in xref:consent_assertion_def[xrefstyle=full].
 
 A note on roles.
-The claim signer, and any identity endorser, attests that the consent reference exists and is correctly bound to the asset and, for identity consent, to the participant.
-Neither declares the consent itself.
-The declaration lives at the authority and is made by the party entitled to make it: the participant or that participant's authorized representative for identity consent, a rights holder for asset consent.
+The declaration is the consent credential, signed by the party entitled to make it: the participant or that participant's authorized representative for identity consent, a rights holder for asset consent.
+The credential's issuer is the party that requested the consent.
+An identity endorser that is the participant or the participant's authorized representative authorizes the consent assertion through its endorsement; any other identity endorser, and the claim signer, attest only that the consent assertion is part of the asset's provenance.

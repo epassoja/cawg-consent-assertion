@@ -1,3 +1,4 @@
+[#consent_declaration]
 === Declaration
 
 A participant's identity consent SHALL be declarable only by that participant or by that participant's authorized representative.
@@ -5,3 +6,11 @@ A participant's identity consent SHALL be declarable only by that participant or
 Asset consent SHALL be declared by a rights holder for the work.
 A work MAY have more than one rights holder, and each MAY declare consent for the rights that holder controls.
 A rights holder MAY be a natural person or an organization, identified as a named actor.
+
+A consent credential SHALL carry a proof by its issuer.
+Where its `credentialSubject` has an `id`, its proofs SHALL also include one by that subject or by the subject's authorized representative.
+Where the issuer and the subject are the same party, one proof suffices.
+
+Where an authorized representative declares, the consent credential SHALL carry, in its `evidence` property, a delegation credential (xref:consent_delegation[xrefstyle=full]) that establishes the representative's authority, and its proofs SHALL include one by the representative in place of the participant.
+The same applies to a rights holder that authorizes a representative to declare asset consent.
+A representative SHALL NOT delegate further: a delegation credential SHALL NOT itself carry a delegation credential in its `evidence`.
