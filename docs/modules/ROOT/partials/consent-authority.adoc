@@ -34,4 +34,6 @@ For asset consent, lawful-use doctrines, including fair use and first sale, can 
 For identity consent, applicable law defines its own exceptions, which are generally narrower than copyright's; this specification takes no position on their scope.
 A claimed lawful purpose is a claim rather than a grant; where a downstream actor asserts one, the assertion is theirs to make and theirs to defend.
 A consumer ought not infer permission from silence, and where identity, harm, or legal exposure is involved and no authoritative consent can be resolved, a conservative consumer withholds use pending verification.
+A consumer ought to establish which party holds authority over the specific right and use, since authority over a recording, a composition, and a performer's voice can sit with different parties.
+A consumer that cannot obtain a current answer from the referenced source, or whose answer is older than the source allows, ought to report "current permission unknown" for that reference, even where the manifest validates.
 ====
