@@ -10,6 +10,7 @@ Those matters are out of scope (xref:consent_out_of_scope[xrefstyle=full]).
 A consent authority ought to be able to express:
 
 * the declaring party, and where applicable the party on whose behalf consent is declared, with the basis for that authorization, for example parental or guardianship authority, an estate or executorship, or a representation agreement;
+* where an authorized representative declares, a record of the delegation, accepted by both the participant and the representative, or the legal basis that stands in its place, for example guardianship or executorship;
 * asset consent terms, including artificial intelligence training and data mining, licensing posture, derivative works, named contextual prohibitions, and compensation;
 * the grant itself, where the authority functions as a license: the granted and prohibited uses, scope, consideration or compensation, term, and the parties to the grant;
 * identity consent terms for a subject, including any performer, covering name, image, likeness, voice, movement, mannerisms, and persona;
